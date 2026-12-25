@@ -1,0 +1,231 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>TravelEase</title>
+<meta name="claude:search" content="TravelEase is a travel booking and tourism management website. Add and search tour packages, register customers, book, pay or cancel trips, and view revenue and destination reports. Packages appear as ticket-style cards.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* layout: sea-blue header with tabs, one column; packages shown as boarding tickets */
+:root{--bg:#f1f6f6;--card:#fff;--fg:#10282d;--muted:#566f74;--line:#cfdedf;--sea:#0b5d66;--onsea:#fff;--sun:#f2a51a;--bad:#b3362b;--good:#1d7347}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1719;--card:#132427;--fg:#e6f1f1;--muted:#98b1b4;--line:#284246;--sea:#5cc0c6;--onsea:#062225;--sun:#f5b540;--bad:#ff8d80;--good:#74d3a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1719;--card:#132427;--fg:#e6f1f1;--muted:#98b1b4;--line:#284246;--sea:#5cc0c6;--onsea:#062225;--sun:#f5b540;--bad:#ff8d80;--good:#74d3a0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3,.big{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;line-height:1.2}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--sea);color:var(--onsea);padding-top:22px;border-bottom:5px solid var(--sun)}
+h1{font-size:2rem}header p{margin:4px 0 16px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:none;border:0;color:var(--onsea);padding:10px 14px;border-radius:8px 8px 0 0}
+nav button[aria-selected="true"]{background:var(--bg);color:var(--fg)}
+main{padding-block:20px 48px}
+section{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+h2{font-size:1.15rem;margin-bottom:12px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
+input,select{font:inherit;width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg)}
+button{font:inherit;font-weight:600;cursor:pointer}
+.btn{background:var(--sea);color:var(--onsea);border:1px solid var(--sea);border-radius:7px;padding:8px 14px}
+.ghost{background:none;color:var(--sea)}
+.danger{background:none;color:var(--bad);border-color:var(--bad)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.ticket>div{padding:12px 16px}
+.ticket h3{font-size:1.35rem;overflow-wrap:anywhere}
+.stub{border-top:2px dashed var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.low{color:var(--bad);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted)}
+.Paid,.Confirmed{color:var(--good)}.Cancelled{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.bar{height:8px;background:var(--sun);border-radius:4px}
+ol,ul{margin:0;padding-left:20px}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;width:max-content;max-width:90%}
+#msg.err{background:var(--bad);color:var(--card)}
+</style>
+<header><div class="wrap">
+<h1>TravelEase</h1><p>Travel booking and tourism management</p>
+<nav role="tablist">
+<button role="tab" data-tab="packages" aria-selected="true">Packages</button>
+<button role="tab" data-tab="customers" aria-selected="false">Customers</button>
+<button role="tab" data-tab="bookings" aria-selected="false">Bookings</button>
+<button role="tab" data-tab="reports" aria-selected="false">Reports</button>
+</nav></div></header>
+<main class="wrap">
+
+<section id="packages">
+ <div class="panel"><h2>Find a package</h2>
+  <form onsubmit="return false">
+   <label>Package ID or destination<input id="q" placeholder="Goa or p1"></label>
+   <label>Budget per person (Rs.)<input id="budget" type="number" min="0"></label>
+   <label>Seats<select id="limited"><option value="">All packages</option><option value="1">Limited (5 or fewer)</option></select></label>
+  </form></div>
+ <div class="tickets" id="plist"></div>
+ <div class="panel"><h2 id="ptitle">Add a package</h2>
+  <form id="pform">
+   <label>Package ID<input id="pid" required></label>
+   <label>Destination<input id="dest" required></label>
+   <label>Duration (days)<input id="days" type="number" min="1" step="1" required></label>
+   <label>Price per person (Rs.)<input id="price" type="number" min="1" step="1" required></label>
+   <label>Available seats<input id="seats" type="number" min="0" step="1" required></label>
+   <button class="btn" id="psave">Add package</button>
+   <button class="btn ghost" type="button" id="pcancel" hidden>Cancel edit</button>
+  </form></div>
+</section>
+
+<section id="customers" hidden>
+ <div class="panel"><h2>Register a customer</h2>
+  <form id="cform">
+   <label>Customer ID<input id="cid" required></label>
+   <label>Name<input id="cname" required></label>
+   <label>Contact number (10 digits)<input id="contact" inputmode="numeric" required></label>
+   <button class="btn">Register customer</button>
+  </form></div>
+ <div class="panel"><h2>Customers</h2><div class="scroll" id="clist"></div></div>
+</section>
+
+<section id="bookings" hidden>
+ <div class="panel"><h2>Create a booking</h2>
+  <form id="bform">
+   <label>Booking ID<input id="bid" required></label>
+   <label>Customer<select id="bc" required></select></label>
+   <label>Package<select id="bp" required></select></label>
+   <label>Travellers<input id="trav" type="number" min="1" step="1" value="1" required></label>
+   <label>Month (1-12)<input id="bm" type="number" min="1" max="12" step="1" required></label>
+   <label>Year<input id="by" type="number" step="1" required></label>
+   <button class="btn">Confirm booking</button>
+  </form>
+  <p class="muted" id="cost"></p></div>
+ <div class="panel"><h2>All bookings</h2><div class="scroll" id="blist"></div></div>
+</section>
+
+<section id="reports" hidden>
+ <div class="stats" id="stats"></div>
+ <div class="panel"><h2>Top 3 destinations</h2><div id="top"></div></div>
+ <div class="panel"><h2>Destination statistics</h2><div class="scroll" id="dstats"></div></div>
+ <div class="panel"><h2>Frequent customers (2 or more bookings)</h2><div id="freq"></div></div>
+ <div class="panel"><h2>Monthly report</h2>
+  <form onsubmit="return false">
+   <label>Month (1-12)<input id="rm" type="number" min="1" max="12"></label>
+   <label>Year<input id="ry" type="number"></label>
+  </form><p id="month"></p></div>
+ <div class="panel"><h2>Saved data</h2><p class="muted">Changes are saved automatically in this browser.</p>
+  <button class="btn danger" id="reset">Reset to example data</button></div>
+</section>
+</main>
+<div id="msg" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const dict=o=>Object.assign(Object.create(null),o);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rs=n=>'Rs. '+n.toLocaleString('en-IN',{maximumFractionDigits:2});
+const title=s=>s.trim().toLowerCase().replace(/(^|[^a-z])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const KEY='travelease-v1';
+let packages,customers,bookings,editing=null,armed=null;
+
+function examples(){
+ const P=(destination,days,price,seats)=>({destination,days,price,seats});
+ packages=dict({p1:P('Goa',4,10000,17),p2:P('Manali',5,15000,12),p3:P('Ooty',3,8000,2),p4:P('Mangaluru',3,9000,15),p5:P('Kerala',6,20000,8)});
+ customers=dict({c1:{name:'Shreya',contact:'9876543210'},c2:{name:'Ravi',contact:'9876543211'},c3:{name:'Meera',contact:'9876543212'},c4:{name:'Kabir',contact:'9876543213'}});
+ const B=(customer,pkg,destination,travellers,cost,payment)=>({customer,package:pkg,destination,travellers,cost,month:12,year:2026,status:'Confirmed',payment});
+ bookings=dict({b1:B('c1','p1','Goa',3,30000,'Paid'),b2:B('c1','p3','Ooty',2,16000,'Pending'),b3:B('c4','p5','Kerala',2,40000,'Pending')});
+}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY));if(d){packages=dict(d.packages);customers=dict(d.customers);bookings=dict(d.bookings);return}}catch(e){}
+ examples();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({packages,customers,bookings}))}catch(e){}}
+
+let timer;
+function say(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'err':'';m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,3500)}
+function table(head,rows,empty){return rows.length?'<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>':'<p class="muted">'+empty+'</p>'}
+function options(sel,items,first){const v=sel.value;sel.innerHTML='<option value="">'+first+'</option>'+items.map(([k,t])=>'<option value="'+esc(k)+'">'+esc(t)+'</option>').join('');sel.value=v}
+
+function renderPackages(){
+ const q=$('q').value.trim(),b=$('budget').value,lim=$('limited').value;
+ const list=Object.entries(packages).filter(([id,p])=>(!q||id===q||p.destination===title(q))&&(b===''||p.price<=+b)&&(!lim||p.seats<=5));
+ $('plist').innerHTML=list.map(([id,p])=>`<article class="ticket"><div><span class="muted">${esc(id)} · ${p.days} days</span><h3>${esc(p.destination)}</h3><span class="${p.seats<=5?'low':'muted'}">${p.seats} seats left</span></div><div class="stub"><span class="big">${rs(p.price)}</span><button class="btn ghost" data-edit="${esc(id)}">Edit</button></div></article>`).join('')||'<p class="muted">Package not found.</p>';
+}
+function cost(){const p=packages[$('bp').value],n=+$('trav').value;$('cost').textContent=p&&n>0?'Total cost: '+rs(p.price*n):''}
+function renderMonth(){
+ const l=Object.values(bookings).filter(b=>b.status==='Confirmed'&&b.month===+$('rm').value&&b.year===+$('ry').value);
+ $('month').textContent='Bookings: '+l.length+' · Revenue: '+rs(l.reduce((s,b)=>s+b.cost,0));
+}
+function render(){
+ renderPackages();
+ $('clist').innerHTML=table(['ID','Name','Contact'],Object.entries(customers).map(([id,c])=>[esc(id),esc(c.name),esc(c.contact)]),'No customers yet.');
+ options($('bc'),Object.entries(customers).map(([id,c])=>[id,id+' - '+c.name]),'Choose customer');
+ options($('bp'),Object.entries(packages).map(([id,p])=>[id,id+' - '+p.destination+' ('+p.seats+' seats)']),'Choose package');
+ cost();
+ $('blist').innerHTML=table(['ID','Customer','Destination','Travellers','Cost','Month','Status','Payment','Actions'],Object.entries(bookings).map(([id,b])=>[esc(id),esc(customers[b.customer]?.name??b.customer),esc(b.destination),b.travellers,rs(b.cost),b.month+'/'+b.year,`<span class="${b.status}">${b.status}</span>`,`<span class="${b.payment}">${b.payment}</span>`,
+  (b.payment==='Pending'?`<button class="btn" data-pay="${esc(id)}">Mark paid</button> `:'')+(b.status==='Confirmed'?`<button class="btn danger" data-cancel="${esc(id)}">${armed===id?'Click again to cancel':'Cancel'}</button>`:'')]),'No bookings yet.');
+
+ const live=Object.values(bookings).filter(b=>b.status==='Confirmed');
+ const total=live.reduce((s,b)=>s+b.cost,0);
+ const dest=new Map(),pk=new Map(),trips=new Map();
+ for(const b of live){
+  const d=dest.get(b.destination)||{n:0,t:0,m:0};d.n++;d.t+=b.travellers;d.m+=b.cost;dest.set(b.destination,d);
+  pk.set(b.package,(pk.get(b.package)||0)+b.cost);trips.set(b.customer,(trips.get(b.customer)||0)+1);
+ }
+ let best='None',big=0;for(const id in packages){const t=pk.get(id)||0;if(t>big){big=t;best=id}}
+ $('stats').innerHTML=[['Total revenue',rs(total),''],['Average booking value',live.length?rs(total/live.length):'-',''],['Highest-revenue package',best==='None'?'None':esc(best+' - '+packages[best].destination),rs(big)]].map(([a,v,s])=>`<div class="panel"><div class="muted">${a}</div><div class="big">${v}</div><div class="muted">${s}</div></div>`).join('');
+ const top=[...dest].sort((a,b)=>b[1].t-a[1].t).slice(0,3);
+ $('top').innerHTML=top.length?'<ol>'+top.map(([n,d])=>`<li>${esc(n)} - ${d.t} travellers<div class="bar" style="width:${d.t/top[0][1].t*100}%"></div></li>`).join('')+'</ol>':'<p class="muted">No confirmed bookings yet.</p>';
+ $('dstats').innerHTML=table(['Destination','Bookings','Revenue'],[...dest].map(([n,d])=>[esc(n),d.n,rs(d.m)]),'No confirmed bookings yet.');
+ const f=Object.entries(customers).filter(([id])=>trips.get(id)>=2);
+ $('freq').innerHTML=f.length?'<ul>'+f.map(([id,c])=>`<li>${esc(id)} ${esc(c.name)} - ${trips.get(id)} bookings</li>`).join('')+'</ul>':'<p class="muted">No frequent customers yet.</p>';
+ renderMonth();
+}
+
+function endEdit(){editing=null;$('pform').reset();$('pid').readOnly=false;$('ptitle').textContent='Add a package';$('psave').textContent='Add package';$('pcancel').hidden=true}
+$('pform').onsubmit=e=>{e.preventDefault();
+ const id=$('pid').value.trim(),destination=title($('dest').value),days=+$('days').value,price=+$('price').value,seats=+$('seats').value;
+ if(!id||!destination)return say('Enter a package ID and destination',1);
+ if(!editing&&id in packages)return say('This ID already exists',1);
+ if(![days,price,seats].every(Number.isInteger)||days<=0||price<=0||seats<0)return say('Invalid values',1);
+ packages[id]={destination,days,price,seats};say(editing?'Package updated':'Package added');endEdit();save();render()};
+$('pcancel').onclick=endEdit;
+$('cform').onsubmit=e=>{e.preventDefault();
+ const id=$('cid').value.trim(),name=$('cname').value.trim(),contact=$('contact').value.trim();
+ if(!id||!name)return say('Enter a customer ID and name',1);
+ if(id in customers)return say('This ID already exists',1);
+ if(!/^\d{10}$/.test(contact))return say('Contact number must have 10 digits',1);
+ customers[id]={name,contact};e.target.reset();save();render();say('Customer registered')};
+function monthNow(){const d=new Date();$('bm').value=d.getMonth()+1;$('by').value=d.getFullYear()}
+$('bform').onsubmit=e=>{e.preventDefault();
+ const id=$('bid').value.trim(),c=$('bc').value,pid=$('bp').value,p=packages[pid],n=+$('trav').value,m=+$('bm').value,y=+$('by').value;
+ if(!id)return say('Enter a booking ID',1);
+ if(id in bookings)return say('This booking ID already exists',1);
+ if(!(c in customers))return say('Customer not found',1);
+ if(!p)return say('Package not found',1);
+ if(![n,m,y].every(Number.isInteger)||n<=0||m<1||m>12)return say('Invalid values',1);
+ if(n>p.seats)return say('Not enough seats',1);
+ const total=p.price*n;
+ bookings[id]={customer:c,package:pid,destination:p.destination,travellers:n,cost:total,month:m,year:y,status:'Confirmed',payment:'Pending'};
+ p.seats-=n;e.target.reset();monthNow();save();render();say('Booking confirmed. Total cost: '+rs(total))};
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.tab){document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==d.tab)}
+ else if(d.edit){const p=packages[d.edit];editing=d.edit;$('pid').value=d.edit;$('pid').readOnly=true;$('dest').value=p.destination;$('days').value=p.days;$('price').value=p.price;$('seats').value=p.seats;$('ptitle').textContent='Update package '+d.edit;$('psave').textContent='Save changes';$('pcancel').hidden=false;$('pform').scrollIntoView({behavior:'smooth',block:'center'})}
+ else if(d.pay){const b=bookings[d.pay];if(b.payment==='Pending'){b.payment='Paid';save();render();say('Payment of '+rs(b.cost)+' recorded')}}
+ else if(d.cancel){
+  if(armed!==d.cancel){armed=d.cancel;return render()}
+  const b=bookings[d.cancel];armed=null;
+  if(b.status!=='Cancelled'){b.status='Cancelled';b.payment=b.payment==='Paid'?'Refunded':'Cancelled';if(packages[b.package])packages[b.package].seats+=b.travellers;save();say('Booking cancelled')}
+  render()}
+ else if(t.id==='reset'){
+  if(t.textContent!=='Click again to reset'){t.textContent='Click again to reset';return}
+  t.textContent='Reset to example data';examples();endEdit();save();render();say('Example data restored')}
+});
+['q','budget','limited'].forEach(i=>$(i).oninput=renderPackages);
+['bp','trav'].forEach(i=>$(i).oninput=cost);
+['rm','ry'].forEach(i=>$(i).oninput=renderMonth);
+load();monthNow();$('rm').value=$('bm').value;$('ry').value=$('by').value;render();
+</script>
+
+</body></html>
