@@ -2,4 +2,4 @@
 An interactive web-based project built to solve real-world problems through a clean, user-friendly interface
 ## Preview
 
-![TravelEase Preview](travelease-preview.png.jpeg)
+![TravelEase Preview](https://raw.githubusercontent.com/hkpreetham/TravelEase/main/travelease-preview.png.jpeg)
